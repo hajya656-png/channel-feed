@@ -105,6 +105,7 @@ function renderFeed(posts) {
   posts.forEach((post, index) => {
     const div = document.createElement('div');
     div.className = 'post';
+    div.id = `post-${index}`;
     div.innerHTML = `
       ${post.image ? `<img class="post-image" src="${post.image}">` : ''}
       <div class="overlay">
@@ -161,6 +162,15 @@ function renderFeed(posts) {
       return;
     }
   });
+
+  const params = new URLSearchParams(window.location.search);
+  const startIndex = params.get('start');
+  if (startIndex !== null) {
+    const target = document.getElementById(`post-${startIndex}`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  }
 }
 </script>
 
