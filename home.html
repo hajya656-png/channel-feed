@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TELEGRAMS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+  body {
+    background: #0d0d0d;
+    color: white;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .top-bar {
+    position: relative;
+    text-align: center;
+    padding-top: 10px;
+    margin-bottom: 30px;
+  }
+  .brand {
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+  .brand .accent { color: #2AABEE; }
+  .search-icon {
+    position: absolute;
+    top: 0;
+    left: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #1f1f1f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .add-channel-box {
+    background: #1a1a1a;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 30px;
+  }
+  .add-channel-box input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #2a2a2a;
+    color: white;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .add-channel-box button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #2AABEE;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .status-msg {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #aaa;
+  }
+  .section-title {
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: #ccc;
+  }
+  .suggested-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .suggested-item {
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    background: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+  }
+  .suggested-item .img-wrap {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #222;
+    overflow: hidden;
+  }
+  .suggested-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .suggested-item .caption {
+    padding: 8px 10px;
+  }
+  .suggested-item .channel-name {
+    font-size: 12px;
+    font-weight: bold;
+    color: #2AABEE;
+    margin-bottom: 3px;
+  }
+  .suggested-item .post-text {
+    font-size: 11px;
+    color: #ccc;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="search-icon" onclick="alert('قابلیت سرچ به‌زودی اضافه می‌شود')">🔍</div>
+  <div class="brand">TELEGRAM<span class="accent">S</span></div>
+</div>
+
+<div class="add-channel-box">
+  <input type="text" id="channelInput" placeholder="یوزرنیم کانال رو وارد کن (بدون @)">
+  <button onclick="addChannel()">اد کردن کانال</button>
+  <div class="status-msg" id="statusMsg"></div>
+</div>
+
+<div class="section-title">پست‌های پیشنهادی</div>
+<div class="suggested-grid" id="suggestedGrid"></div>
+
+<script>
+fetch('posts.json')
+  .then(res => res.json())
+  .then(posts => renderSuggested(posts))
+  .catch(err => {
+    document.getElementById('suggestedGrid').textContent = 'خطا در بارگذاری پست‌ها';
+  });
+
+function renderSuggested(posts) {
+  const grid = document.getElementById('suggestedGrid');
+  const withImages = posts.filter(p => p.image);
+  const toShow = (withImages.length >= 4 ? withImages : posts).slice(0, 4);
+
+  toShow.forEach((post) => {
+    const realIndex = posts.indexOf(post);
+    const div = document.createElement('div');
+    div.className = 'suggested-item';
+    div.innerHTML = `
+      <div class="img-wrap">
+        ${post.image ? `<img src="${post.image}">` : ''}
+      </div>
+      <div class="caption">
+        <div class="channel-name">${post.channel}</div>
+        <div class="post-text">${post.text}</div>
+      </div>
+    `;
+    div.onclick = () => {
+      window.location.href = `webapp.html?start=${realIndex}`;
+    };
+    grid.appendChild(div);
+  });
+}
+
+function addChannel() {
+  const val = document.getElementById('channelInput').value.trim();
+  const status = document.getElementById('statusMsg');
+  if (!val) {
+    status.textContent = 'لطفاً یوزرنیم کانال رو وارد کن';
+    return;
+  }
+  status.textContent = 'این قابلیت هنوز وصل نشده — قدم بعدی همینه که وصلش کنیم';
+}
+</script>
+
+</body>
+</html>
